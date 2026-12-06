@@ -1,0 +1,10 @@
+.env
+__pycache__/
+.pytest_cache/
+backend/data/
+node_modules/
+.next/
+*.tsbuildinfo
+.DS_Store
+# Copied from node_modules by frontend/scripts/copy-pdfjs-assets.mjs
+frontend/public/pdfjs/

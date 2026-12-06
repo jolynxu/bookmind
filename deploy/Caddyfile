@@ -1,0 +1,29 @@
+# HTTPS in front of BookMind on a server. Caddy gets and renews free
+# certificates from Let's Encrypt by itself; it only needs ports 80 and 443
+# open and hostnames that point at the server (set APP_HOST and API_HOST in .env).
+#
+# Without HTTPS, the cookie that identifies each browser (and so its whole
+# library) would cross the internet in plain text.
+
+(security_headers) {
+	header {
+		# Browsers: only ever use HTTPS for this site, for the next year.
+		Strict-Transport-Security "max-age=31536000"
+		# Don't guess file types (a "PDF" can't be run as a script).
+		X-Content-Type-Options "nosniff"
+		# Don't send our URLs to other websites.
+		Referrer-Policy "strict-origin-when-cross-origin"
+		# No other site may show ours in a frame (clickjacking).
+		X-Frame-Options "DENY"
+	}
+}
+
+{$APP_HOST} {
+	import security_headers
+	reverse_proxy web:3000
+}
+
+{$API_HOST} {
+	import security_headers
+	reverse_proxy api:8000
+}

@@ -1,0 +1,109 @@
+# One command runs the whole system:  docker compose up --build
+#
+#   web (Next.js :3000) --> api (FastAPI :8000) --> db (Postgres + pgvector)
+#                             |        |                 ^
+#                             |        v                 |
+#                             |   redis (queue) --> worker (Celery: OCR, embeddings)
+#                             v
+#                     ollama (local LLM :11434)
+#
+# Everything runs on your machine with open-source models. No API keys needed.
+
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: bookmind
+      POSTGRES_PASSWORD: bookmind
+      POSTGRES_DB: bookmind
+    # 127.0.0.1: reachable from this computer only (for psql and running
+    # tests outside Docker), never from the network. The api and worker reach
+    # it as db:5432 inside Docker's own network.
+    ports: ["127.0.0.1:5432:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U bookmind"]
+      interval: 3s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    ports: ["127.0.0.1:6379:6379"]  # no password, so never open it to the network
+
+  ollama:
+    image: ollama/ollama
+    ports: ["127.0.0.1:11434:11434"]
+    volumes: [ollama:/root/.ollama]  # downloaded models survive restarts
+
+  # One-off helper: downloads the LLM (~2 GB, first run only), then exits.
+  ollama-pull:
+    image: ollama/ollama
+    environment:
+      OLLAMA_HOST: ollama:11434
+    entrypoint: ["ollama", "pull", "${LLM_MODEL:-llama3.2}"]
+    depends_on: [ollama]
+    restart: on-failure
+
+  api:
+    build: &backend-build
+      context: ./backend
+      args:
+        TTS_VOICES: ${TTS_VOICES:-en_US-lessac-medium,en_US-ryan-medium,en_GB-alan-medium,en_GB-jenny_dioco-medium}
+    env_file:
+      - path: .env
+        required: false
+    environment: &backend-env
+      DATABASE_URL: postgresql+psycopg://bookmind:bookmind@db:5432/bookmind
+      REDIS_URL: redis://redis:6379/0
+      LOCAL_STORAGE_DIR: /data
+      LLM_BASE_URL: ${LLM_BASE_URL:-http://ollama:11434/v1}
+      # Which proxies may say who the real visitor is (X-Forwarded-For), for
+      # rate limits per IP. Default: none. Behind Caddy, set it to * in .env.
+      FORWARDED_ALLOW_IPS: ${FORWARDED_ALLOW_IPS:-127.0.0.1}
+    volumes: [files:/data]
+    # This computer only. On a server, Caddy (below) is the public entrance.
+    ports: ["127.0.0.1:8000:8000"]
+    depends_on:
+      db: { condition: service_healthy }
+      redis: { condition: service_started }
+
+  worker:
+    build: *backend-build
+    command: celery -A app.worker worker --loglevel=info --concurrency=2
+    env_file:
+      - path: .env
+        required: false
+    environment: *backend-env
+    volumes: [files:/data]  # shares uploaded files with the api
+    depends_on:
+      api: { condition: service_started }  # api creates the tables on startup
+
+  web:
+    build:
+      context: ./frontend
+      args:
+        NEXT_PUBLIC_API_URL: ${PUBLIC_API_URL:-http://localhost:8000}
+    ports: ["127.0.0.1:3000:3000"]
+    depends_on: [api]
+
+  # HTTPS for a deployed server (only started with --profile https). The only
+  # service open to the internet: it gets free certificates from Let's Encrypt
+  # and passes requests on to web and api. See deploy/Caddyfile.
+  caddy:
+    image: caddy:2
+    profiles: [https]
+    ports: ["80:80", "443:443"]
+    environment:
+      APP_HOST: ${APP_HOST:-}
+      API_HOST: ${API_HOST:-}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy:/data  # certificates survive restarts (Let's Encrypt limits how often you can ask)
+    depends_on: [web, api]
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  files:
+  ollama:
+  caddy:

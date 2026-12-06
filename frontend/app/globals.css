@@ -1,0 +1,1186 @@
+:root {
+  --bg: #f7f5f0;
+  --card: #ffffff;
+  --text: #1f1d1a;
+  --muted: #77726a;
+  --border: #e4dfd5;
+  --accent: #2f5d50;
+  --accent-soft: #e3eee9;
+  --error: #b3261e;
+  --error-soft: #fbeaea;
+  --on-accent: #ffffff; /* text on an accent-colored button */
+  color-scheme: light;
+}
+
+/* Dark mode: the same variables, darker values. Every rule uses the variables,
+   so this block is all it takes. The accent is lighter here so it stays
+   readable on a dark background, which is why button text flips to dark.
+   Accent is yellow in dark mode, green in light mode. */
+:root[data-theme="dark"] {
+  --bg: #161513;
+  --card: #201e1b;
+  --text: #ebe7df;
+  --muted: #9d978c;
+  --border: #36332e;
+  --accent: #e8c35a; /* warm yellow: buttons, tabs, links */
+  --accent-soft: #3a3220;
+  --error: #f28b82;
+  --error-soft: #3a2220;
+  --on-accent: #1f1a0e;
+  color-scheme: dark; /* dark scrollbars and built-in form controls */
+}
+
+input,
+textarea,
+select {
+  background: var(--card);
+  color: var(--text);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  line-height: 1.5;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 24px;
+  border-bottom: 1px solid var(--border);
+  background: var(--card);
+}
+
+/* Light/dark toggle: CSS picks the icon, so the server and browser agree. */
+.theme-toggle {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border-radius: 50%;
+}
+
+.theme-toggle .icon-sun,
+:root[data-theme="dark"] .theme-toggle .icon-moon {
+  display: none;
+}
+
+:root[data-theme="dark"] .theme-toggle .icon-sun {
+  display: block;
+}
+
+.logo {
+  font-weight: 700;
+  font-size: 1.15rem;
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 24px;
+}
+
+h1 {
+  font-size: 1.6rem;
+  margin: 0 0 16px;
+}
+
+h2 {
+  font-size: 1.1rem;
+  margin: 0 0 12px;
+}
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 16px;
+  margin-bottom: 16px;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.error {
+  color: var(--error);
+}
+
+button,
+.button {
+  display: inline-block;
+  background: var(--accent);
+  color: var(--on-accent);
+  border: none;
+  border-radius: 8px;
+  padding: 8px 14px;
+  font: inherit;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+button.ghost {
+  background: transparent;
+  color: var(--muted);
+  border: 1px solid var(--border);
+}
+
+/* Library */
+.upload-label {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  cursor: pointer;
+}
+
+.upload-label input {
+  display: none;
+}
+
+.author-input {
+  display: block;
+  width: 100%;
+  max-width: 320px;
+  margin-bottom: 12px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font: inherit;
+}
+
+.book-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.book-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
+
+.book-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.book-actions {
+  display: flex;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.book-title {
+  font-weight: 600;
+  color: var(--text);
+}
+
+a.book-title:hover {
+  color: var(--accent);
+}
+
+.progress-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.progress {
+  width: 180px;
+  height: 6px;
+  background: var(--border);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.progress-bar {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  transition: width 0.4s;
+}
+
+/* Reader */
+.reader-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 380px;
+  gap: 24px;
+  align-items: start;
+}
+
+@media (max-width: 900px) {
+  .reader-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.page-input {
+  width: 64px;
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font: inherit;
+}
+
+.page-text {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.08rem;
+  line-height: 1.75;
+  padding: 28px 32px;
+}
+
+.page-text p {
+  margin: 0 0 6px;
+}
+
+/* Headers, footers, page numbers and footnotes: still visible (in case the
+   detector is wrong), but clearly not part of the book's text. */
+.page-text p.skipped-line {
+  opacity: 0.45;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 0.78rem;
+  line-height: 1.5;
+}
+
+.badge {
+  display: inline-block;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-family: system-ui, sans-serif;
+  font-size: 0.8rem;
+  padding: 2px 8px;
+  border-radius: 99px;
+}
+
+/* Side panel: Ask | Notes tabs */
+/* The right-hand column: the side panel, or the rail that replaces it. */
+.side-column {
+  position: sticky;
+  top: 16px;
+  /* "sticky" makes this column its own stacking layer, so z-indexes inside it
+     only count inside it. Lift the whole column above the PDF's text and
+     highlight layers (1–3), but below the popovers (50). */
+  z-index: 10;
+}
+
+.side-panel {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100vh - 32px);
+  animation: panel-in 0.18s ease-out; /* replays each time the panel is shown */
+}
+
+.side-panel.is-hidden {
+  display: none; /* hidden, not removed: the chat history survives */
+}
+
+@keyframes panel-in {
+  from {
+    opacity: 0;
+    transform: translateX(12px);
+  }
+}
+
+.panel-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.panel-head .tabs {
+  flex: 1;
+  margin-bottom: 0;
+}
+
+.icon-button {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  flex-shrink: 0;
+}
+
+.icon-button:hover,
+.rail-button:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+/* Shown while the panel is hidden: one button per tab. */
+.panel-rail {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0; /* no card margin: it would add to the fixed position below */
+  padding: 6px;
+  animation: panel-in 0.18s ease-out;
+}
+
+.rail-button {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 8px 4px;
+  background: transparent;
+  color: var(--muted);
+  border: 1px solid transparent;
+  font-size: 0.7rem;
+}
+
+.rail-count {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  min-width: 17px;
+  padding: 0 4px;
+  border-radius: 99px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 0.65rem;
+  line-height: 17px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .side-panel,
+  .panel-rail {
+    animation: none;
+  }
+}
+
+.tabs {
+  display: flex;
+  margin-bottom: 14px;
+}
+
+.tabs button {
+  flex: 1;
+}
+
+.tab-count {
+  margin-left: 6px;
+  padding: 0 7px;
+  border-radius: 99px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 0.75rem;
+}
+
+.tab-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0; /* lets the list inside scroll instead of growing the panel */
+}
+
+.tab-body.is-hidden {
+  display: none; /* hidden, not removed: the chat history survives */
+}
+
+/* Q&A */
+.ask-panel {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+
+.ask-history {
+  overflow-y: auto;
+  flex: 1;
+  margin-bottom: 12px;
+}
+
+.exchange {
+  margin-bottom: 16px;
+}
+
+.question {
+  font-weight: 600;
+  margin: 0 0 4px;
+}
+
+.answer {
+  margin: 0;
+  white-space: pre-wrap;
+}
+
+/* Blinking cursor at the end of an answer that's still streaming in. */
+.caret {
+  display: inline-block;
+  width: 0.5em;
+  height: 1em;
+  margin-left: 2px;
+  vertical-align: text-bottom;
+  background: var(--accent);
+  animation: caret-blink 1s steps(1) infinite;
+}
+
+@keyframes caret-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .caret {
+    animation: none;
+  }
+}
+
+.stopped {
+  color: var(--muted);
+  font-style: italic;
+}
+
+.ask-form .stop-button {
+  background: transparent;
+  color: var(--text);
+  border: 1px solid var(--border);
+}
+
+.citation {
+  background: var(--accent-soft);
+  color: var(--accent);
+  padding: 0 6px;
+  border-radius: 6px;
+  font-size: 0.85rem;
+  margin: 0 2px;
+}
+
+.ask-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ask-form textarea {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font: inherit;
+  resize: vertical;
+}
+
+/* Quiz */
+.hint {
+  font-size: 0.85rem;
+  margin: -8px 0 16px;
+}
+
+.quiz-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.quiz-header h2 {
+  margin: 0;
+}
+
+.quiz-question {
+  border: none;
+  padding: 0;
+  margin: 0 0 16px;
+}
+
+.quiz-question legend {
+  font-weight: 600;
+  padding: 0;
+  margin-bottom: 6px;
+}
+
+.quiz-choice {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.quiz-choice.correct {
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.quiz-choice.wrong {
+  background: var(--error-soft);
+  color: var(--error);
+  text-decoration: line-through;
+}
+
+.quiz-score {
+  font-weight: 600;
+  margin: 0;
+}
+
+/* Audio player */
+.player {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.play-button {
+  position: relative;
+  flex-shrink: 0;
+  width: 52px;
+  height: 52px;
+  padding: 0;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--accent) 30%, transparent);
+  transition: transform 0.1s, box-shadow 0.2s;
+}
+
+.play-button:hover:not(:disabled) {
+  transform: scale(1.05);
+}
+
+.play-button svg {
+  width: 24px;
+  height: 24px;
+  fill: currentColor;
+}
+
+/* Spinning ring around the button while Piper generates the audio */
+.play-button.is-loading::after {
+  content: "";
+  position: absolute;
+  inset: -5px;
+  border-radius: 50%;
+  border: 3px solid transparent;
+  border-top-color: var(--accent);
+  animation: spin 0.9s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.player-main {
+  flex: 1;
+  min-width: 200px;
+}
+
+.player-status {
+  margin: 0 0 6px;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.player-status.error {
+  color: var(--error);
+}
+
+/* The progress bar: a range input styled as a filled track */
+.player-seek {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 6px;
+  margin: 0;
+  border-radius: 3px;
+  background: linear-gradient(to right, var(--accent) var(--progress, 0%), var(--border) var(--progress, 0%));
+  cursor: pointer;
+}
+
+.player-seek:disabled {
+  cursor: default;
+}
+
+.player-seek::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 2px solid var(--card);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+}
+
+.player-seek::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 2px solid var(--card);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+}
+
+.player-seek:disabled::-webkit-slider-thumb {
+  visibility: hidden;
+}
+
+.player-seek:disabled::-moz-range-thumb {
+  visibility: hidden;
+}
+
+.player-times {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 4px;
+  font-size: 0.8rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums; /* digits keep the same width, so times don't jiggle */
+}
+
+.player-side {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.player-voice {
+  max-width: 170px; /* long voice names shouldn't squeeze the progress bar */
+}
+
+.player-speed {
+  padding: 6px 8px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--card);
+  font: inherit;
+  color: var(--text);
+  cursor: pointer;
+}
+
+/* Auto-read on/off switch */
+.switch {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 4px;
+  background: transparent;
+  color: var(--text);
+  font-weight: 500;
+}
+
+.switch-track {
+  position: relative;
+  width: 40px;
+  height: 22px;
+  border-radius: 11px;
+  background: var(--border);
+  transition: background 0.2s;
+}
+
+.switch-knob {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: white;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+  transition: transform 0.2s;
+}
+
+.switch.on .switch-track {
+  background: var(--accent);
+}
+
+.switch.on .switch-knob {
+  transform: translateX(18px);
+}
+
+/* Reader header + focus mode (chat hidden, book centered) */
+.reader-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.reader-header h1 {
+  margin: 0;
+}
+
+.reader-layout.focus {
+  grid-template-columns: minmax(0, 860px) 64px;
+  justify-content: center;
+}
+
+/* Narrow screens: the panel sits below the book, so the rail floats in the
+   bottom-right corner instead, always within reach. */
+@media (max-width: 900px) {
+  .reader-layout.focus {
+    grid-template-columns: 1fr;
+  }
+
+  .panel-rail {
+    position: fixed;
+    right: 16px;
+    bottom: 16px;
+    flex-direction: row;
+    box-shadow: 0 4px 16px rgb(0 0 0 / 0.15);
+  }
+
+  .rail-button {
+    min-width: 56px;
+  }
+}
+
+/* Text | Original PDF switch */
+.view-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+  font-size: 0.9rem;
+}
+
+.view-bar-links {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+/* A button that looks like a quiet link (secondary actions). */
+.link-button {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--muted);
+  font-size: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.link-button:hover {
+  color: var(--accent);
+}
+
+/* Shown instead of the reader while a book is being (re)processed. */
+.processing-card {
+  max-width: 640px;
+  margin: 40px auto;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.processing-card h1 {
+  margin: 0;
+}
+
+.processing-card p {
+  margin: 0;
+}
+
+.segmented {
+  display: inline-flex;
+  padding: 3px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--card);
+}
+
+.segmented button {
+  background: transparent;
+  color: var(--muted);
+  padding: 6px 14px;
+  border-radius: 7px;
+}
+
+.segmented button.active {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+/* Original PDF page drawn by pdf.js */
+.pdf-card {
+  padding: 12px;
+}
+
+.pdf-page {
+  position: relative;
+  min-height: 200px;
+}
+
+.pdf-page canvas {
+  display: block;
+  border-radius: 4px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
+}
+
+.pdf-loading {
+  position: absolute; /* a badge on top, so the page doesn't jump when it appears */
+  top: 10px;
+  right: 10px;
+  z-index: 3;
+  margin: 0;
+  padding: 3px 10px;
+  border-radius: 99px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  font-size: 0.8rem;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+/* ---------- Highlights + notes ---------- */
+
+/* One variable per color, shared by text marks, PDF boxes and swatches. */
+.hl-yellow { --hl: rgba(255, 210, 60, 0.45); --hl-strong: #e0a800; }
+.hl-green { --hl: rgba(110, 200, 120, 0.4); --hl-strong: #3d9a4a; }
+.hl-blue { --hl: rgba(90, 170, 245, 0.35); --hl-strong: #2f80d0; }
+.hl-pink { --hl: rgba(245, 110, 160, 0.35); --hl-strong: #d04a80; }
+
+/* Text view: highlighted words */
+mark.hl {
+  background: var(--hl);
+  color: inherit;
+  border-radius: 3px;
+  padding: 1px 0;
+  cursor: pointer;
+}
+
+mark.hl.has-note {
+  box-shadow: inset 0 -2px 0 var(--hl-strong); /* underline = this highlight has a note */
+}
+
+/* PDF view: canvas, then highlight boxes, then the invisible text layer on top */
+.hl-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  mix-blend-mode: multiply; /* like a real highlighter: dark text stays dark */
+}
+
+.hl-box {
+  position: absolute;
+  background: var(--hl);
+  border-radius: 2px;
+}
+
+.hl-box.has-note {
+  box-shadow: inset 0 -2px 0 var(--hl-strong);
+}
+
+/* pdf.js text layer: transparent text placed exactly over the drawn words so
+   it can be selected. Trimmed from pdfjs-dist/web/pdf_viewer.css. */
+.textLayer {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  line-height: 1;
+  text-align: initial;
+  text-size-adjust: none;
+  forced-color-adjust: none;
+  transform-origin: 0 0;
+  z-index: 2;
+  --min-font-size: 1;
+  --text-scale-factor: calc(var(--total-scale-factor) * var(--min-font-size));
+  --min-font-size-inv: calc(1 / var(--min-font-size));
+}
+
+.textLayer :is(span, br) {
+  color: transparent;
+  position: absolute;
+  white-space: pre;
+  cursor: text;
+  transform-origin: 0% 0%;
+}
+
+.textLayer > :not(.markedContent),
+.textLayer .markedContent span:not(.markedContent) {
+  z-index: 1;
+  --font-height: 0;
+  font-size: calc(var(--text-scale-factor) * var(--font-height));
+  --scale-x: 1;
+  --rotate: 0deg;
+  transform: rotate(var(--rotate)) scaleX(var(--scale-x)) scale(var(--min-font-size-inv));
+}
+
+.textLayer .markedContent {
+  display: contents;
+}
+
+.textLayer ::selection {
+  background: color-mix(in srgb, var(--accent) 25%, transparent);
+}
+
+.textLayer br::selection {
+  background: transparent;
+}
+
+/* Floating boxes (selection toolbar, note popover) */
+.floating {
+  position: absolute;
+  z-index: 50;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.14);
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+.toolbar-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+}
+
+.swatch {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border-radius: 50%;
+  background: var(--hl);
+  border: 2px solid var(--hl-strong);
+  cursor: pointer;
+}
+
+.swatch.selected {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+
+.toolbar-divider {
+  width: 1px;
+  height: 20px;
+  background: var(--border);
+  margin: 0 2px;
+}
+
+.toolbar-note {
+  background: transparent;
+  color: var(--text);
+  padding: 4px 8px;
+  font-size: 0.9rem;
+}
+
+.note-popover {
+  width: 300px;
+  padding: 12px;
+}
+
+.note-editor {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font: inherit;
+  font-size: 0.92rem;
+  resize: vertical;
+}
+
+.note-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 8px;
+}
+
+.swatches {
+  display: flex;
+  gap: 8px;
+}
+
+button.link {
+  background: none;
+  color: var(--accent);
+  padding: 2px 4px;
+  font-size: 0.85rem;
+}
+
+button.link.danger {
+  color: var(--error);
+}
+
+/* Notes tab */
+.notes-empty {
+  font-size: 0.92rem;
+}
+
+/* "Use this library on another device" */
+.device-transfer summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.transfer-code {
+  display: block;
+  font-family: ui-monospace, Menlo, monospace;
+  font-size: 1.6rem;
+  letter-spacing: 0.15em;
+  color: var(--accent);
+}
+
+.code-form {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 14px;
+}
+
+.code-form input {
+  width: 140px;
+  margin-right: 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font: inherit;
+  font-family: ui-monospace, Menlo, monospace;
+  text-transform: uppercase;
+}
+
+.notes-export {
+  margin: 0 0 8px;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.notes-export a {
+  color: var(--accent);
+}
+
+.notes-list {
+  overflow-y: auto;
+  flex: 1;
+}
+
+.notes-list section {
+  margin-bottom: 14px;
+}
+
+.notes-page {
+  background: none;
+  color: var(--muted);
+  padding: 0;
+  margin-bottom: 6px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.notes-page.current {
+  color: var(--accent);
+}
+
+.note-item {
+  border-left: 4px solid var(--hl-strong);
+  background: var(--bg);
+  border-radius: 0 8px 8px 0;
+  padding: 8px 10px;
+  margin-bottom: 8px;
+}
+
+.note-quote {
+  display: -webkit-box;
+  -webkit-line-clamp: 3; /* long quotes: show 3 lines */
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  background: none;
+  color: var(--text);
+  padding: 0;
+  text-align: left;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 0.92rem;
+}
+
+.note-text {
+  margin: 6px 0 0;
+  font-size: 0.9rem;
+  white-space: pre-wrap;
+}
+
+.note-hidden {
+  margin: 4px 0 0;
+  font-size: 0.8rem;
+}
+
+.note-item .note-editor {
+  margin-top: 6px;
+}
+
+.note-item-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 4px;
+  margin-top: 4px;
+}
+
+/* ---------- Search (books on the library page, notes in the Notes tab) ---------- */
+.search-input {
+  width: 100%;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font: inherit;
+  font-size: 0.92rem;
+  margin-bottom: 10px;
+}
+
+.search-input:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: -1px;
+}
+
+.book-search {
+  max-width: 420px;
+  margin: 4px 0 14px;
+}
+
+.search-count {
+  margin: -4px 0 10px;
+  font-size: 0.82rem;
+}
+
+mark.search-hit {
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 600;
+  border-radius: 2px;
+}
+
+/* The PDF page itself stays white in dark mode (it's the real page), but
+   softened a little so it doesn't glare. */
+:root[data-theme="dark"] .pdf-page canvas {
+  filter: brightness(0.92);
+}
+

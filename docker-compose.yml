@@ -14,7 +14,10 @@ services:
     image: pgvector/pgvector:pg16
     environment:
       POSTGRES_USER: bookmind
-      POSTGRES_PASSWORD: bookmind
+      # On a server, put a random POSTGRES_PASSWORD in .env (read when the
+      # database is first created). Locally the default is fine: the port is
+      # only open to this computer.
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-bookmind}
       POSTGRES_DB: bookmind
     # 127.0.0.1: reachable from this computer only (for psql and running
     # tests outside Docker), never from the network. The api and worker reach
@@ -25,15 +28,18 @@ services:
       test: ["CMD-SHELL", "pg_isready -U bookmind"]
       interval: 3s
       retries: 10
+    restart: unless-stopped  # come back by itself after a crash or a server reboot
 
   redis:
     image: redis:7-alpine
     ports: ["127.0.0.1:6379:6379"]  # no password, so never open it to the network
+    restart: unless-stopped
 
   ollama:
     image: ollama/ollama
     ports: ["127.0.0.1:11434:11434"]
     volumes: [ollama:/root/.ollama]  # downloaded models survive restarts
+    restart: unless-stopped
 
   # One-off helper: downloads the LLM (~2 GB, first run only), then exits.
   ollama-pull:
@@ -53,7 +59,7 @@ services:
       - path: .env
         required: false
     environment: &backend-env
-      DATABASE_URL: postgresql+psycopg://bookmind:bookmind@db:5432/bookmind
+      DATABASE_URL: postgresql+psycopg://bookmind:${POSTGRES_PASSWORD:-bookmind}@db:5432/bookmind
       REDIS_URL: redis://redis:6379/0
       LOCAL_STORAGE_DIR: /data
       LLM_BASE_URL: ${LLM_BASE_URL:-http://ollama:11434/v1}
@@ -66,6 +72,7 @@ services:
     depends_on:
       db: { condition: service_healthy }
       redis: { condition: service_started }
+    restart: unless-stopped
 
   worker:
     build: *backend-build
@@ -77,6 +84,7 @@ services:
     volumes: [files:/data]  # shares uploaded files with the api
     depends_on:
       api: { condition: service_started }  # api creates the tables on startup
+    restart: unless-stopped
 
   web:
     build:
@@ -85,6 +93,7 @@ services:
         NEXT_PUBLIC_API_URL: ${PUBLIC_API_URL:-http://localhost:8000}
     ports: ["127.0.0.1:3000:3000"]
     depends_on: [api]
+    restart: unless-stopped
 
   # HTTPS for a deployed server (only started with --profile https). The only
   # service open to the internet: it gets free certificates from Let's Encrypt
